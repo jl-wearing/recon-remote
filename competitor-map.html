@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hackathon competitor map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: scouting report, plain and direct, explains the why with everyday analogies
+   IDEA: a scout's field map of the competition, crowded ground vs open ground
+   PICTURE: a crowding chart, one bar per genre, Kindred's open lane marked
+   COLOUR and TYPE: Night desk, plum-black ground, white, rose accent for "open", dusk for crowded; Inter Tight + Inter
+   LAYOUT: finding and figures first, chart, then Kindred neighbours, lessons, ideas, method */
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#f4eef6;--mute:#bcaec4;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3a2a42;--card:#241729}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--rose)}a:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;text-wrap:balance;line-height:1.08;margin:0 0 .5em}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px)}h2{font-weight:600;font-size:clamp(24px,3vw,32px)}
+h3{font-size:17px;margin:0 0 .3em}
+p,li{max-width:70ch}.mute{color:var(--mute)}.small{font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin:28px 0 8px}
+.fig1 b{display:block;font:300 clamp(36px,5vw,52px)/1 "Inter Tight",sans-serif}.fig1 span{color:var(--mute);font-size:14px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.nav a{color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:2}}
+.chart{display:grid;gap:10px;margin-top:20px}
+.row{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:14px;align-items:center}
+.row .lab{font-size:15px}.row .lab small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.track{position:relative;height:30px;background:var(--card);border-radius:4px}
+.bar{height:100%;border-radius:4px;background:var(--dusk);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:13px;font-weight:600;color:#1a0f1f;min-width:30px}
+.row.open .bar{background:var(--rose)}.row.open .lab{color:var(--rose)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media(max-width:600px){.row{grid-template-columns:1fr;gap:4px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:20px}
+.card{background:var(--card);border-radius:8px;padding:20px}
+.card p{margin:.4em 0}.ex{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600;font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--dusk);color:var(--mute);white-space:nowrap}
+.tag.hi{border-color:var(--rose);color:var(--rose)}
+.callout{border-left:3px solid var(--rose);padding:6px 0 6px 18px;margin:22px 0}
+ol.ideas>li{margin-bottom:1em}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar{animation:grow .8s ease-out both}@keyframes grow{from{width:0!important}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band"><div class="wrap">
+<p class="mute small">Reddit Game of the Day hackathon · competitor scan from public GitHub repos · 30 Nov 2026</p>
+<h1>Nobody on GitHub is building a calm, no-timer sorting game for neurodivergent players. Kindred's lane is open.</h1>
+<p>About 155 distinct hackathon games have public code. They pile into light-beam puzzles, route-drawing puzzles, mysteries and 60-second skill games. Sorting and grouping is almost untouched, and not one repo mentions neurodivergent, ADHD, autism or accessibility-first play.</p>
+<div class="figs">
+<div class="fig1"><b>221</b><span>public repos mentioning Devvit, created since 1 Nov</span></div>
+<div class="fig1"><b>~155</b><span>distinct games once tools, bots and one developer's 30 placeholder repos are set aside</span></div>
+<div class="fig1"><b>16</b><span>light, laser or mirror puzzles, the single most crowded idea</span></div>
+<div class="fig1"><b>0</b><span>repos aimed at neurodivergent players</span></div>
+</div></div></header>
+
+<nav class="nav" aria-label="Sections"><a href="index.html">← All research</a><a href="#map">Genre map</a><a href="#kindred">Closest to Kindred</a><a href="#lessons">What strong entries do</a><a href="#ideas">Ideas to borrow</a><a href="#avoid">What to avoid</a><a href="#method">Method and limits</a><a href="competitor-bubbles-ranking.html" style="color:var(--rose)">Bubble chart and win ranking</a></nav>
+
+<section class="band" id="map"><div class="wrap">
+<h2>Where everyone is building</h2>
+<p>Think of the hackathon as a food court. If 16 stalls sell noodles, the judges will taste noodles all afternoon, and only the very best noodle stall stands out. A stall selling something nobody else sells gets noticed just for existing, as long as it's good. Each bar below counts roughly how many stalls sell that dish.</p>
+<div class="chart" id="chart"></div>
+<div class="legend"><span><i style="background:var(--dusk)"></i>Crowded or busy</span><span><i style="background:var(--rose)"></i>Open ground</span></div>
+<p class="mute small">Counts come from each repo's name and one-line description, sorted by hand. A game that fits two buckets sits in the one it leads with. Treat them as about right, not exact.</p>
+</div></section>
+
+<section class="band" id="kindred" style="background:#21142a"><div class="wrap">
+<h2>Closest neighbours to Kindred, and why none of them is Kindred</h2>
+<p>Kindred is a daily tile-sorting game with no timer, made for neurodivergent players. To find look-alikes I searched for sorting, grouping, ranking, calm or cozy games, and for any mention of neurodivergence. None of these is a real overlap, but each one is worth a look for one specific idea.</p>
+<table class="stack"><thead><tr><th>Entry</th><th>What it is</th><th>How close</th><th>Worth borrowing</th></tr></thead><tbody id="near"></tbody></table>
+<div class="callout"><p><b>The brain-training team you already know about doesn't show up on GitHub.</b> The earlier research found a team building a brain-training game for neurodivergent players, but no public repo matches it. Their code is likely private, or they haven't pushed it yet. So GitHub shows nobody in Kindred's space, but that doesn't prove nobody is there. Kindred is different in kind anyway: brain training is about getting better at a skill, and Kindred is about calm, self-paced sorting. Lean on that difference in the pitch.</p></div>
+</div></section>
+
+<section class="band" id="lessons"><div class="wrap">
+<h2>What the strongest-looking entries do</h2>
+<p>Most repos are thin, but about a dozen show real craft. They share a few habits that line up with what the judges said they score.</p>
+<div class="cards" id="lessons-cards"></div>
+</div></section>
+
+<section class="band" id="ideas" style="background:#21142a"><div class="wrap">
+<h2>Ideas Kindred can borrow and adapt</h2>
+<p>These take the patterns above and turn them into something that fits Kindred, without copying anyone's design.</p>
+<ol class="ideas">
+<li><b>Let players see how the subreddit sorted the same tiles.</b> After you finish sorting, show how everyone else grouped today's tiles, such as "68% of players put the fox with the river tiles, like you did." It's the crowd-mirror idea from Are You Normal and Glint, but used to make a sorting game feel shared. There's no wrong answer, only "here's who sorts like you," which also explains the name Kindred. It's like a potluck: you bring your dish, then you get to see everyone else's table.</li>
+<li><b>Make "no timer" the headline.</b> At least 15 entries advertise a 60-second clock, and many more run on speed or scores. Kindred is the opposite of all of them. Put "no clock, no rush" on the first screen, the way a quiet café puts "no music" on its sign. For the people who want that, it's the reason to come in.</li>
+<li><b>Give sensory settings their own spot instead of burying them in a menu.</b> Offer one-tap low-stimulation colours, reduced motion and sound off on the start card. The judges score accessible contrast and readable text, and Are You Normal already shows off automated accessibility tests. Kindred can make accessibility the core of the game, not a box it ticks.</li>
+<li><b>Hand out a gentle style flair instead of a rank.</b> Many entries give out leaderboard ranks. Kindred could give a flair that describes how you sort, such as "Colour-first sorter" or "Story sorter." It uses the Reddit flair feature the judges asked for, without bringing back competitive pressure.</li>
+<li><b>Let the community choose tomorrow's tile set.</b> Wobble and Clippings let today's players shape tomorrow's puzzle. Kindred could let players vote between two possible tile themes in the comments. That gives people a reason to come back, and it's community in the Reddit spirit the judges described.</li>
+<li><b>Write a "For judges" section in the README and the post.</b> Are You Normal puts one up top, listing which Reddit features it uses and how it's tested. Judges go through hundreds of entries, so a 30-second tour is like handing the examiner a contents page.</li>
+</ol>
+</div></section>
+
+<section class="band" id="avoid"><div class="wrap">
+<h2>What to avoid</h2>
+<div class="cards">
+<div class="card"><h3>Laser beams and route-drawing</h3><p>About 33 entries bounce light off mirrors or draw a path through a grid. If Kindred ever adds a "connect the tiles" mode, it lands right in that crowd.</p></div>
+<div class="card"><h3>Guessing the subreddit</h3><p>At least four "guess the subreddit" games exist, and the brief warns against making Reddit itself the theme. Keep Kindred's tiles about the world, not about Reddit.</p></div>
+<div class="card"><h3>Clinical neurodivergent theming</h3><p>The brief warns against on-the-nose theming. Calm design should be something players feel, not something the game keeps telling them. "Made with neurodivergent players in mind" belongs in the about text, not on every screen.</p></div>
+<div class="card"><h3>Visible AI polish</h3><p>Lots of repo descriptions read like generated text ("Deterministic 60-second tactile optical relay puzzle"). Judges will notice the pattern. Write Kindred's description in a plain human voice.</p></div>
+</div></div></section>
+
+<section class="band" id="method" style="background:#21142a"><div class="wrap">
+<h2>Method and limits</h2>
+<p>I used GitHub's public search API, read-only and not signed in. The main query was every repo mentioning "devvit" created since 1 Nov 2026 (221 results across three pages). I added a search for "game of the day" with "reddit", which returned 84 results, almost all already found, plus targeted searches for neurodivergent, brain and sorting terms, which returned nothing relevant. I read one README in full (Are You Normal) to check how deep a strong entry goes.</p>
+<ul>
+<li>Only public repos are visible. Teams with private code, including the brain-training team, aren't in this map.</li>
+<li>Search only matches names and one-line descriptions. A repo that never says "devvit" or "Game of the Day" can slip through.</li>
+<li>The Devpost project gallery isn't published yet, and Reddit itself was blocked from this session, so I couldn't cross-check r/Devvit or r/GameOnReddit playtest posts. Once the Devpost gallery opens after the 9 Dec deadline, a second pass would catch the rest.</li>
+<li>One developer, GaiaSG94, created 30 near-identical "gameday-…" repos on 17 Nov. I counted them as one entrant.</li>
+</ul>
+<p class="mute small">I didn't post, vote, comment or sign in anywhere. Use competitors for inspiration and to set Kindred apart, not as designs to copy.</p>
+</div></section>
+
+<script>{
+const G='https://github.com/';
+const genres=[
+["Puzzles about placing, packing or fitting things","Carry-On, PakiaPakia, Dock Shuffle, Plot Twist, Last Slice, Gridlock",18,0],
+["Mysteries and deduction","Velvet Door, Crack the Case, Gone Dark, Cartographer, Rune Vault",19,0],
+["Skill and physics, often racing others' ghosts","Updraft, Skip Stones, Hookline, Crumple, Topple, Final Circle",19,0],
+["Classic word, number and logic puzzles","Wordhive, Summit, Outnumber, Pixel Daily, Daily Mate chess",18,0],
+["Drawing routes, circuits and water flow","Switchboard, Signal Circuit, Tap-Tap, One Stop Left, Downstream",17,0],
+["Light beams, lasers and mirrors","Glint, Prism Relay (2 teams), Lumen (2 teams), LaserVault, Lampwright",16,0],
+["Guess the crowd, polls and voting","Are You Normal, Pick the Rare, Read the Room (2 teams), PollPulse",14,0],
+["One shared world the whole subreddit plays in","Wayglow, Feudlands, One Knight, Slog, Common Ground",12,0],
+["Guess the thing: subreddit, place, price or film","Guess the Subreddit, Subreddit Sleuth, Sub Sleuth, WhereToday, FilmQue",11,0],
+["Paper folding","Foldline, Crease, Fold (3 teams), Unmarble",6,0],
+["Shadows and silhouettes","Shadowline, Siesta, Two Lamps, Dalang",5,0],
+["Calm sorting and grouping tiles","Nearest: Error 404 Soul Not Found (sorts 5 souls a day)",1,1],
+["Made for neurodivergent players or accessibility first","None found",0,1]];
+const max=19;
+document.getElementById('chart').innerHTML=genres.map(([l,ex,n,open])=>`<div class="row${open?' open':''}"><div class="lab">${l}<small>${ex}</small></div><div class="track"><div class="bar" style="width:${Math.max(n/max*100,6)}%">${n}</div></div></div>`).join('');
+const near=[
+["Error 404: Soul Not Found","Sort 5 souls a day into Heaven, Hell and more, with a bureaucratic joke theme","Closest mechanic","Sorting can carry a story. Each tile can come with a tiny piece of flavour text","Untunge/soul-not-found-404"],
+["Lock & Rank","Rank items blind, one at a time, then compare with others","Ordering, not grouping","The reveal that compares you with everyone else","abdulhameedabdullahi/lock-and-rank"],
+["Pack of the Day","A daily puzzle about lining up pets","Arrangement","Cute, friendly subjects lower the stakes","kyunghoonkook/pack-of-the-day"],
+["PakiaPakia / Carry-On","Bag groceries or pack a suitcase by the rules","Spatial packing","A 'customer's special request' adds a gentle daily twist","glosings0n/PakiaPakia"],
+["Sumchain","A 60-second score rush with number tiles","Tiles, but timed","Shows exactly what Kindred is not","baegyeongmin/sumchain"],
+["Kimama","A pixel pet that 'reviews you' every day","Gentle, low-pressure tone","A warm character can carry the daily habit","gowtham0992/kimama"],
+["Common Ground","A cooperative daily game about restoring nature","Cooperative and calm","The whole community works toward one goal, with no losers","Alafedoyinsola/common-ground"]];
+document.getElementById('near').innerHTML=near.map(([n,w,c,b,r])=>`<tr><td><a href="${G+r}">${n}</a></td><td>${w}</td><td><span class="tag${c==='Closest mechanic'?' hi':''}">${c}</span></td><td>${b}</td></tr>`).join('');
+const lessons=[
+["They show you yourself next to the crowd","After you play, you see how everyone else played. Are You Normal shows your answer next to a real survey and next to your subreddit. Glint shows a 'crowd spectrum' of where everyone aimed. Pick the Rare keeps results hidden until midnight.","Analogy: it's like hearing the class average after a test. Your score means more once you can compare it.","Marc-Dvci/are-you-normal"],
+["They show other players' ghosts","Updraft, Skip Stones and Final Circle let you play against faint replays of today's earlier players. You never wait for anyone, but the game still feels busy.","Like a guestbook at a cabin: you're alone, yet you feel everyone who came before you.","himanshu748/updraft"],
+["They let the community write tomorrow","In Wobble, the community designs tomorrow's tray. In Clippings, the subreddit votes on a headline that becomes the next puzzle. Are You Normal lets players suggest tomorrow's question.","This turns 'come back tomorrow' into 'come back and see what we made.'","ZNLong2203/wobble-daily"],
+["Players leave a mark","In Crumple, every miss stays on a table the whole subreddit shares. In Paanai, everyone's pots go into one shared kiln.","Like initials carved in a tree, a mark you leave behind is a reason to return.","pythonhack000/crumple"],
+["They pull identity from a real place","Tap-Tap (Haitian buses), One Stop Left (Kenyan matatus), Dalang (Indonesian shadow puppets), Adu Layangan (kite fighting). None of them look generic.","That answers the judges' 'unique identity' ask head-on, and makes the game hard to mistake for AI filler.","bastien509/tap-tap"],
+["They show judges the polish","Are You Normal advertises 304 tests, axe-core accessibility checks, a 'For judges' section and every Reddit feature it uses: realtime, scheduler, flair, comments.","That sets the bar for a top-three entry.","Marc-Dvci/are-you-normal"]];
+document.getElementById('lessons-cards').innerHTML=lessons.map(([h,p,a,r])=>`<div class="card"><h3>${h}</h3><p>${p}</p><p class="ex">${a}</p><p class="small"><a href="${G+r}">${r}</a></p></div>`).join('');
+}</script>
+</body></html>

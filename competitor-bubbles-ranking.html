@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Competitor bubbles and ranking</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: scouting report, plain, each verdict explained
+   IDEA: a petri dish of the competition, colonies of games clustered by genre, the strongest ringed
+   PICTURE: circle-packed bubble map, one bubble per repo, area = repo size, click to open on GitHub
+   COLOUR and TYPE: Night desk plum-black, white ink, rose ring for ranked contenders, muted genre hues; Inter Tight + Inter
+   LAYOUT: title + search, bubble map full width, legend, ranking list, method */
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#f4eef6;--mute:#bcaec4;--rose:#ff8fa3;--line:#3a2a42;--card:#241729}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--rose)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;text-wrap:balance;line-height:1.08;margin:0 0 .45em}
+h1{font-weight:300;font-size:clamp(30px,4.6vw,48px)}h2{font-weight:600;font-size:clamp(24px,3vw,32px)}
+p{max-width:72ch}.mute{color:var(--mute)}.small{font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0}
+input[type=search]{font:16px Inter,sans-serif;padding:10px 14px;min-height:44px;width:min(100%,320px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.fig{position:relative;width:100%;aspect-ratio:1/1;max-height:88vh;margin:0 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg a circle.leaf{cursor:pointer;transition:opacity .2s}
+svg a:focus-visible circle{stroke:#fff;stroke-width:3}
+.dim circle.leaf{opacity:.15}.dim circle.leaf.hit{opacity:1}
+#tip{position:fixed;pointer-events:none;background:#0f0812;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;max-width:300px;display:none;z-index:5;box-shadow:0 6px 20px #0008}
+#tip b{display:block;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:14px}
+.legend button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 4px;border-radius:4px}
+.legend button[aria-pressed=true]{color:var(--ink);text-decoration:underline}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.rank{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}
+.rank li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;background:var(--card);border-radius:10px;padding:18px 20px;align-items:start}
+.num{font:300 40px/1 "Inter Tight",sans-serif;color:var(--rose)}
+.rank h3{margin:0 0 4px;font-size:18px}.rank p{margin:.3em 0;font-size:15px}
+.score{text-align:right;font:600 24px/1 "Inter Tight",sans-serif;white-space:nowrap}.score small{display:block;font:400 12px Inter;color:var(--mute);margin-top:4px}
+.pill{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin:2px 4px 2px 0;color:var(--mute);white-space:nowrap}
+.risk{color:#e9c0a0}
+@media(max-width:600px){.rank li{grid-template-columns:40px minmax(0,1fr)}.score{grid-column:2;text-align:left}.num{font-size:30px}}
+.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:16px 0}
+.crit div{background:var(--card);border-radius:8px;padding:12px 14px;font-size:14px}.crit b{display:block;font-size:15px}
+</style></head><body>
+
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<p class="mute small"><a href="index.html">← All research</a> · Reddit Game of the Day hackathon · 30 Nov 2026 · public GitHub repos · companion to the <a href="competitor-map.html">competitor map</a></p>
+<h1>157 competing games as bubbles. The 12 ringed in rose are the ones I'd bet on.</h1>
+<p>Each bubble is one hackathon repo, clustered by genre. A bigger bubble means a bigger repo on GitHub. Hover or tap for details, and click to open it on GitHub. Size tells you how much stuff is in the repo, not how good the game is. A 3D game with big image files will look huge even if it plays badly.</p>
+<div class="tools"><label for="q" class="small mute">Find a game</label><input id="q" type="search" placeholder="e.g. fold, prism, heist" autocomplete="off"><span id="hits" class="small mute"></span></div>
+</div></header>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+<div class="fig" id="fig"><svg id="svg" role="img" aria-label="Bubble map of competing repos grouped by genre"></svg></div>
+<div class="legend" id="legend"></div>
+<p class="mute small">Bubble area matches the repo's size on GitHub (KB, including images and git history). Empty or near-empty repos get a small minimum dot so you can still click them. GaiaSG94's 30 near-identical "gameday-…" repos are merged into one bubble at their combined size.</p>
+</div></section>
+
+<section class="band" id="ranking" style="background:#21142a"><div class="wrap">
+<h2>Who I think is most likely to win</h2>
+<p>I scored each contender out of 10 on the five things the brief says make a daily game stand out, plus how Reddit-native and how original it is. Think of it like a figure-skating panel: no single trick wins, but falling on any one of them costs you.</p>
+<div class="crit">
+<div><b>Onboarding</b>Can you play within seconds, without a wall of text?</div>
+<div><b>Visual craft</b>Does it have its own look, with readable text and good contrast?</div>
+<div><b>Daily content</b>Is each day fresh, fair and solvable?</div>
+<div><b>End state and return</b>Is there a clear result card, plus streaks, comments or flair?</div>
+<div><b>Reddit-native and original</b>Does it use the community, and is it something judges haven't seen 20 times?</div>
+</div>
+<p class="small mute">An honest caveat: Reddit is blocked from this session, so I couldn't play any of these. Scores are based on each repo's README, its stated features, its proof of polish (demo videos, tests, live subreddits, a judges' guide) and its idea. Treat them as an informed scouting guess, not a verdict.</p>
+<ol class="rank" id="rank"></ol>
+<h2 style="margin-top:40px">Best Ported Daily Game: the two ports I found</h2>
+<p>Only two repos say they port the developer's own earlier game, which is the rule for this $6,000 category. With so few visible entrants, it could go to whichever port is most polished.</p>
+<ol class="rank" id="ported"></ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What this means for Kindred</h2>
+<p>The likely winners share three traits. Each has an idea you can explain in one sentence ("make a headline from your subreddit's own words"). Each makes the community part of the puzzle, not just a leaderboard beside it. Each shows judges proof of polish up front: a demo video, a live subreddit, a judges' guide. Kindred's calm, no-timer sorting is the original idea none of them has. Add the "see how the subreddit sorted" reveal and a judges' guide, and it can compete with this top tier rather than the crowded middle.</p>
+</div></section>
+
+<div id="tip" role="tooltip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>{
+const G={P:["Placing and packing","#6fa8dc"],D:["Mystery and deduction","#b48ead"],S:["Skill and physics","#e0a458"],W:["Word, number, classic logic","#8fbf88"],R:["Routes and circuits","#5fb3b3"],L:["Light, lasers, mirrors","#f2d06b"],C:["Crowd guessing and polls","#e4787f"],M:["Shared community world","#a3b86c"],Q:["Guess the thing","#c49a7a"],F:["Paper folding","#d9d0e3"],H:["Shadows","#7f8fbf"],T:["Sorting","#ff8fa3"],X:["One dev, 30 repos","#6c5a75"]};
+const raw=`himanshu748/pick-the-rare|746|C|Pick the Rare
+LightLLM/reality-files|10874|D|PARADOX: Reality Files
+baegyeongmin/sumchain|601|W|Sumchain
+gowtham0992/kimama|5373|M|Kimama
+lottolove5131-lang/dock-shuffle|862|P|Dock Shuffle
+himanshu748/updraft|3352|S|Updraft
+Sai-Krishna99/final-circle|642|S|Final Circle
+andiPangeranm142/guess-the-subreddit|1036|Q|Guess the Subreddit
+andiPangeranm142/aurelia|944|W|Aurelia
+Alafedoyinsola/common-ground|1031|M|Common Ground
+himanshu748/foldline-daily|1363|F|Foldline Daily
+gitwithkamran/carryon-daily|877|P|Carry-On
+pswapnajit/crease|7946|F|Crease
+ajeesh1987/velvet-door|1403|D|Velvet Door
+harshbhx/isle-of-maybe|27246|M|Isle of Maybe
+tasos12/storylingo|1396|W|Storylingo
+Shijas786/herding-cats|1010|P|Herding Cats
+Dream-no24/skip-stones|980|S|Skip Stones
+100342900-cloud/lightkeeper|908|L|Lightkeeper
+mithileshofficial06/paanai|50122|M|Paanai
+Global-IDo1/threadline-daily|66587|W|Threadline
+oxmoriarty/crack-the-case|1302|D|Crack the Case
+Watchful1/daily-puzzles|1446|W|Tern and Patchwork
+p4panash/culori_devvit|9648|W|Culori
+wyao905/reddit-game|333|M|Expedition strategy
+bastien509/christmas-after-dark|961|D|Christmas After Dark
+9081-ux/rush-hour-squeeze|117|P|Rush Hour Squeeze
+bastien509/tap-tap|951|R|Tap-Tap
+bagusardin25/adu-layangan|3606|S|Adu Layangan
+Marc-Dvci/are-you-normal|3324|C|Are You Normal?
+shambhvi2006/hookline|4211|S|Hookline
+AskarovNurmuhammad/fluxgrid-reddit|210|R|FluxGrid
+z121245017-ai/signal-relay-daily|3877|R|Signal Relay
+Gary029/dalang-daily|8767|H|Dalang
+yablokolabs/hallucination-daily|410|D|Hallucination Daily
+alicia112233/lanternlink|17623|L|LanternLink
+shineyrbl-byte/glint|59146|L|Glint
+edycutjong/nightmarket|95284|C|Semalam: Night Market
+edycutjong/clippings|78857|C|Clippings
+afei8732-hub/read-the-room-devvit|6387|C|Read the Room
+anggapandawa/summit|235|W|Summit
+alphonshhhomenicmtu/chronotile-daily-reddit|2697|R|ChronoTile
+ZhouHongbao-cpu/wavelock|10|D|Wavelock
+praz80/wheretoday|137|Q|WhereToday?
+snezhana15/case-file-reddit-game|1107|D|Case File
+Terhemba10/maist-the-daily-heist|67869|D|Maist: The Daily Heist
+huyvv533/prism-pulse|973|L|Prism Pulse
+Gowtham0810-hype/FilmQue-Game|5373|Q|FilmQue
+firmanyuansyach/shadowline-daily|579|H|Shadowline
+chojuninengu/one-bullet|131|S|One Bullet
+mc-marcocheng/outnumber_daily|5744|W|Outnumber
+REDA-android/emberfall-horde|7869|S|Emberfall
+xls101/innerself-daily-3d-mind-maze|13012|P|Inner Self
+yashhhYB/last-slice|13939|P|Last Slice
+anki0476/Context-Secret-Services|18848|D|Context Secret Services
+pan609/topple-daily|5632|S|Topple
+pakorn269/night-shift-daily|3432|D|Night Shift
+BaraGitDoodle-bit/what-changed|139|Q|What Changed
+slatscartoon4o/lumengrid-devvit|59141|L|LumenGrid
+Nyuszi/last-orders|10821|S|Last Orders
+rorygeddes/whoknowsball-reddit|1089|Q|Who Knows Ball
+terah254/one-stop-left|1501|R|One Stop Left
+demonjd2026-afk/wayglow|706|M|Wayglow
+oppo2357/switchboard-daily|1326|R|Switchboard
+DE41H/overtoned|27103|S|Overtoned
+manvendersingh21/pocket-empires|456|M|Pocket Empires
+lidxgoesgiri/karmass|712|C|Karmass
+Qidianyan/karmaforge-reddit-daily|879|M|KarmaForge
+akbar9696/gold-guess-daily|853|Q|Gold Guess
+damienen/daily-mate-chess|415|W|Daily Mate
+Potcream/reddit-signal-circuit|91|R|Signal Circuit
+Anup-Gautam/one-move-away|934|L|One Move Away
+pythonhack000/feudlands|4165|M|Feudlands
+pythonhack000/crumple|6667|S|Crumple
+seunghyeon1004/last-stamp|73885|P|Last Stamp
+sharmao07/tangle-daily|5023|W|Tangle
+ruchitham2025-byte/daily_circuit|2863|R|Daily Circuit
+malikdevhunk/owl-line|208|R|Owl Line
+Ikechukwuproleader101/rabbit-hole-game|1818|D|Rabbit Hole
+Sleepless1234/oneday-run|1010|S|One Run
+tapaderuza/gone-dark|919|D|Gone Dark
+LHorTL/turing-border-daily|602|D|Turing Border
+devbox-zero-ops/prism-relay|186|L|Prism Relay
+jkarns87/cartographer|2360|D|Cartographer
+HACKWITHNESBITT/Single-And-Static|1|D|Single and Static
+glosings0n/PakiaPakia|361|P|PakiaPakia
+agarnung/daily-riddler|0|W|Daily Riddler
+agarnung/rune-vault|0|D|Rune Vault
+guosongyi427-creator/downstream|980|R|Downstream
+trongtinh9911/karmagrid-reddit-daily|218|W|KarmaGrid
+fortemate/dicechess-reddit|256|W|Dice Chess
+Frosty820/the-first-knight|202|M|One Knight
+duclucky/plink|630|W|Plink
+Untunge/soul-not-found-404|964|T|Soul Not Found
+phenstyle/prism-relay-reddit|913|L|Prism Relay (2)
+thosuperman/two-lamps|21696|H|Two Lamps
+Mid-NIGHTSHARK/switchboard|69|R|Switchboard (2)
+leoether/tebak-tarif-harian|70|Q|Tebak Tarif
+Till3005/wordhive|1003|W|Wordhive
+lachalek/father_timeline|1644|Q|Father Timeline
+cocvn157/signal-lock-devvit|870|L|Signal Lock
+Pras454/thread-detective-1|905|D|Thread Detective
+laithzz21/seedvault-daily|134|P|Seedvault
+PhiBao/slog|2548|M|Slog
+iAnmolAgarwal/nine-ponds|3567|P|Nine Ponds
+abdulhameedabdullahi/lock-and-rank|1276|C|Lock and Rank
+ZQ051031/reddit-game-of-the-day|2268|P|Upslide
+ray3242/lumen-daily|246|L|Lumen
+DaoHuuTrong2404/prism-shift-reddit-game|2097|L|Prism Shift
+StuartYo/prune-daily|880|P|Prune
+TarunScript/the-quiet-route|222|R|The Quiet Route
+GGGODLIN/reddit-last-spot|520|P|Last Spot
+REDA-android/chrono-loop|86|S|Chrono Loop
+efeaizesogie/graticule|1141|Q|Graticule
+samoxis/epidemic-dots|795|D|Epidemic Dots
+rometet/switchyard-daily-game|456|R|Switchyard
+DaoHuuTrong2404/prism-daily|2743|L|Prism Daily
+dev-shiki/linequota|138|R|LineQuota
+Elioz404/Unmarble|1303|F|Unmarble
+matrixneoaiagent/nullswarm-daily|933|D|Nullswarm
+ZhangHaozhi001/vacuum-panic|88|S|Vacuum Panic
+0xvikram/fold|6072|F|Fold
+MinervaRose/the-midnight-apothecary|21590|D|Midnight Apothecary
+adarsh-panicker/CalenDit|10828|P|CalenDit
+ZNLong2203/wobble-daily|7000|P|Wobble
+AntonioBernalI/Drawwit|4931|M|Drawwit
+mithileshofficial06/mandaadi|1831|S|Mandaadi
+MSAbhishek22/pollpulse-daily|47|C|PollPulse
+jajanb923-netizen/daily-drift-tower|163|S|Daily Drift
+bars26/fold-daily|1362|F|Fold (2)
+PravinrajV/read-the-room|761|C|Read the Room (2)
+coral-fox-12/prism-swarm-daily|9767|S|Prism Swarm
+MehulKumars/siesta-town|4394|H|Siesta
+Iqblhkim/arus-harian|65|R|Arus Harian
+vpark915/Rolk|0|S|Rolk
+ConjureGanja/Retro-Space-Blaster-2|53328|S|Retro Space Blaster 2
+Pritahi/subreddit-sleuth|1016|Q|Subreddit Sleuth
+MehulKumars/stick-the-landing|328|S|Stick the Landing
+Khanhtnq/laservault-daily|1990|L|LaserVault
+Rsk0110/lanternlight|964|L|Lanternlight
+psywarrior1998/sub-arc|1966|C|Sub Arc
+psywarrior1998/undercover-snoo|1355|C|Undercover Snoo
+psywarrior1998/subtext-game|3217|C|Subtext
+REDA-android/daily-chess-tactics|113|W|Daily Chess Tactics
+huanji2tong/prism-grid|237|L|PrismGrid
+Elijah-GT/signal-sats|347|R|Signal Sats
+sainath998/lumen-reddit|1127|L|Lumen (2)
+dualwarez/sub-sleuth-daily|950|Q|Sub Sleuth
+munimtechnologies/lampwright|104|L|Lampwright
+rishabhcli/pixel-daily|508|W|Pixel Daily
+rishabhcli/gridlock-daily|249|P|Gridlock
+kyunghoonkook/pack-of-the-day|221|P|Pack of the Day
+dheerajreddy01/daily-balance|1765|P|Daily Balance
+marlandoj/plot-twist|145|P|Plot Twist
+justwasif/cringe-court-reddit|91|C|Cringe Court
+SDM-BQA/HiveColony|1618|M|Hive Colony
+GaiaSG94|37302|X|GaiaSG94 (30 repos)`;
+const D=raw.split('\n').map(l=>{const[r,s,g,n]=l.split('|');return{r,s:+s,g,n}});
+document.querySelector('h1').textContent=`${D.length} competing games as bubbles. The 12 ringed in rose are the ones I'd bet on.`;
+const R=[
+["Marc-Dvci/are-you-normal","Are You Normal?",9.0,"Answer everyday questions, guess how many people in 100 agree, then see a real cited survey next to your subreddit's live answers.","The most complete package I found: 304 tests, accessibility checks, a judges' section, stamp flair, a results thread and suggested questions. It ticks every box in the brief.","Crowd-poll games are a busy genre, so it has to win on finish, and it seems to."],
+["edycutjong/clippings","Clippings",8.8,"Build today's headline from words cut out of the subreddit's own posts. The sub votes, and the winning headline becomes the title of tomorrow's real post.","The most Reddit-native idea in the field: the community writes the puzzle and the winner shapes the feed. It also has a JUDGE.md guide, CI, releases and an app listing.","It depends on a busy subreddit. In a quiet test sub it could feel empty."],
+["shineyrbl-byte/glint","Glint",8.4,"Fire one beam of light into a board of mirrors and crystals. Three shots, then a 'crowd spectrum' shows where everyone aimed.","Already submitted, with a demo video, a public post, automatic daily posts and boards checked by computer so a perfect shot always exists. That's exactly the 'fair and calibrated' content the brief asks for.","It's in the most crowded genre (16 light puzzles). The crowd spectrum is what separates it."],
+["harshbhx/isle-of-maybe","Isle of Maybe",8.2,"Each day there's a new 3D island. You follow a map a stranger drew from memory, dig for their chest, then bury your own and draw a map for the next player.","A warm, original idea in which strangers help each other asynchronously, with a website and a press kit. That's the 'collective joy' tone the brief asks for.","A 150-second tide timer and 3D on phones are both risky for performance and onboarding."],
+["mithileshofficial06/paanai","Paanai",8.0,"Throw a real historical pot on a 3D wheel, paint it, and place it in a kiln the whole subreddit fires together overnight.","Strong identity and craft, with 35 real vessels from Korea, Tamil Nadu and Song-dynasty China. The shared kiln makes the overnight reveal a community event.","Shaping clay with a finger on a small phone screen is hard to get right."],
+["edycutjong/nightmarket","Semalam: Night Market",7.7,"Set your stall's rules before bed. Overnight every stall plays 300 turns against the subreddit, and you see the results at breakfast.","Same polished team as Clippings, with an app listing. Making the subreddit your opponent is a fresh idea.","It's complex to explain. Judges may bounce off a strategy game whose results arrive the next morning."],
+["Terhemba10/maist-the-daily-heist","Maist: The Daily Heist",7.5,"A turn-based stealth puzzle: move a crew of three past patrol robots on a shared pool of action points, once per night.","Has a demo video, a live subreddit, a practice mode, works logged out, and lets the community help when you're stuck. Built solo, and it shows care.","Stealth-heist puzzles are familiar. It has to win on feel."],
+["Elioz404/Unmarble","Unmarble",7.4,"Take a marbled-paper pattern and undo it move by move, last move first, until the stripes run straight.","The most original mechanic in the field (reading time backwards) and a beautiful theme. Players can also set traps for their subreddit.","Abstract rules can make onboarding hard."],
+["himanshu748/pick-the-rare","Pick the Rare",7.0,"Pick the answer you think the fewest people will choose. Results stay hidden until midnight.","Already submitted, with a public demo post. Simple, social, and you'll want to come back to see the reveal.","It's light on visuals and gameplay, and waiting a day for results makes the first session thin."],
+["pythonhack000/crumple","Crumple",6.9,"A trick-shot puzzle drawn in ballpoint pen, where every miss stays on a table the whole subreddit shares.","A distinctive hand-drawn look, and shared misses make failure social and funny.","It's a physics trick-shot, a genre judges have seen often."],
+["himanshu748/updraft","Updraft",6.7,"A daily paper-plane race against faint 'ghost' trails of everyone who flew before you.","The ghosts make it feel busy without making you wait for anyone, and it's easy to pick up.","Skill games depend heavily on game feel, which I can't judge from a README."],
+["ZNLong2203/wobble-daily","Wobble",6.5,"A daily jelly puzzle where the community writes tomorrow's tray.","Players creating tomorrow's puzzle is exactly the retention loop the brief hopes for.","Little public evidence of polish so far."]];
+const P=[
+["himanshu748/foldline-daily","Foldline Daily",7.2,"A paper-folding puzzle ported from the developer's own WebXR game.","A clear porting story from the same developer as Updraft and Pick the Rare, who ships often.","Paper folding has 5 other entries in the main category."],
+["9081-ux/rush-hour-squeeze","Rush Hour Squeeze",6.0,"A station-crowding puzzle ported from the developer's own Chinese game 挤挤车厢.","A real existing game with an audience behind it.","The repo is tiny (117 KB), so it may still be early."]];
+const card=(a,i)=>`<li><div class="num">${i}</div><div><h3><a href="https://github.com/${a[0]}" target="_blank" rel="noopener">${a[1]}</a></h3><p>${a[3]}</p><p><b>Why it could win:</b> ${a[4]}</p><p class="risk"><b>Risk:</b> ${a[5]}</p></div><div class="score">${a[2].toFixed(1)}<small>out of 10</small></div></li>`;
+document.getElementById('rank').innerHTML=R.map((a,i)=>card(a,i+1)).join('');
+document.getElementById('ported').innerHTML=P.map((a,i)=>card(a,i+1)).join('');
+const rankOf={};R.forEach((a,i)=>rankOf[a[0]]=i+1);
+const svg=document.getElementById('svg'),tip=document.getElementById('tip');
+let active=null,query='';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!window.d3)return;
+ const groups=Object.keys(G).map(g=>({name:g,children:D.filter(d=>d.g===g)})).filter(g=>g.children.length);
+ const root=d3.hierarchy({children:groups}).sum(d=>d.s===undefined?0:Math.max(d.s,40)).sort((a,b)=>b.value-a.value);
+ d3.pack().size([W,H]).padding(n=>n.depth===0?10:2.5)(root);
+ let h='';
+ for(const g of root.children){const c=G[g.data.name][1];h+=`<circle cx="${g.x}" cy="${g.y}" r="${g.r}" fill="${c}" fill-opacity=".07" stroke="${c}" stroke-opacity=".35"/>`;}
+ for(const l of root.leaves()){const d=l.data,c=G[d.g][1],rk=rankOf[d.r];const href=d.g==='X'?'https://github.com/GaiaSG94?tab=repositories':'https://github.com/'+d.r;
+  h+=`<a href="${href}" target="_blank" rel="noopener" data-i="${D.indexOf(d)}" aria-label="${esc(d.n)}, ${d.s} KB"><circle class="leaf" cx="${l.x}" cy="${l.y}" r="${Math.max(l.r,2)}" fill="${c}" ${rk?'stroke="#ff8fa3" stroke-width="3"':'stroke="#1a0f1f" stroke-width=".6"'}/>`;
+  if(rk)h+=`<text x="${l.x}" y="${l.y}" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(l.r*.9,20)}" font-weight="700" fill="#1a0f1f" pointer-events="none">${rk}</text>`;
+  else if(l.r>26&&W>520)h+=`<text x="${l.x}" y="${l.y}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1a0f1f" pointer-events="none">${esc(d.n.length>14?d.n.slice(0,13)+'…':d.n)}</text>`;
+  h+='</a>';}
+ for(const g of root.children){if(g.r>40&&W>520){const lbl=G[g.data.name][0];h+=`<text x="${g.x}" y="${g.y-g.r+14}" text-anchor="middle" font-size="12" font-weight="600" fill="${G[g.data.name][1]}" pointer-events="none" paint-order="stroke" stroke="#1a0f1f" stroke-width="3">${esc(lbl)}</text>`;}}
+ svg.innerHTML=h;apply();
+}
+function apply(){
+ const q=query.trim().toLowerCase();let n=0;
+ svg.classList.toggle('dim',!!(q||active));
+ svg.querySelectorAll('a[data-i]').forEach(a=>{const d=D[+a.dataset.i];const hit=(!active||d.g===active)&&(!q||(d.n+' '+d.r).toLowerCase().includes(q));a.firstChild.classList.toggle('hit',hit);if(hit)n++;});
+ document.getElementById('hits').textContent=(q||active)?`${n} match${n===1?'':'es'}`:'';
+}
+svg.addEventListener('pointermove',e=>{const a=e.target.closest('a[data-i]');if(!a){tip.style.display='none';return}const d=D[+a.dataset.i];const rk=rankOf[d.r];
+ tip.innerHTML=`<b>${esc(d.n)}</b>${esc(G[d.g][0])} · ${d.s.toLocaleString()} KB${rk?` · <span style="color:var(--rose)">ranked #${rk}</span>`:''}<br><span class="mute">${esc(d.g==='X'?'30 near-identical repos':d.r)}</span>`;
+ tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-310);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px';});
+svg.addEventListener('pointerleave',()=>tip.style.display='none');
+document.getElementById('legend').innerHTML=Object.entries(G).map(([k,[l,c]])=>{const n=D.filter(d=>d.g===k).length;return n?`<button type="button" data-g="${k}" aria-pressed="false"><i style="background:${c}"></i>${l} (${n})</button>`:''}).join('');
+document.getElementById('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;active=active===b.dataset.g?null:b.dataset.g;document.querySelectorAll('.legend button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===active));apply();});
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value;apply();});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}</script>
+</body></html>

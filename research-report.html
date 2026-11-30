@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neurodivergent-friendly daily game: research report</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#f4eef6;--mute:#bcaec4;--rose:#ff8fa3;--line:#3a2a42;--card:#241729}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--rose)}a:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:clamp(28px,4vw,64px) max(5vw,16px)}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;text-wrap:balance;line-height:1.12}
+h1{font-weight:300;font-size:clamp(32px,5vw,50px);margin:0 0 .4em}
+h2{font-weight:600;font-size:clamp(24px,3vw,32px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:20px;margin:1.6em 0 .4em}
+p,li{max-width:72ch}.mute{color:var(--mute)}.small{font-size:14px}
+.lead{background:var(--card);border-left:3px solid var(--rose);border-radius:6px;padding:16px 20px}
+.tablewrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+</style></head><body><main>
+
+<p class="mute small"><a href="index.html">← All research</a> · Reddit Game of the Day hackathon · 30 Nov 2026</p>
+<h1>Neurodivergent-friendly daily game: research report</h1>
+
+<div class="lead">
+<p><strong>Recommendation: build Kindred, a daily picture-sorting game with many right answers, using Devvit's React template.</strong> Each day players split 12 picture tiles into 3 groups however they like, then see how rare their way of thinking was and how many people "sorted like them".</p>
+<p>Why this one: research says neurodivergent players thrive with instant feedback, predictable structure, no time pressure and forgiving streaks. Most products for them are clinical drills or chore apps, and a brain-training entry already exists in this hackathon. Kindred instead rewards different ways of thinking, works for everyone, and uses Reddit's comments and community naturally. React fits because the game is tiles, buttons and a result card, not physics or 3D.</p>
+</div>
+
+<h2 id="what-exists">1. What already exists</h2>
+<p>Most neurodivergent-focused products fall into three buckets: clinical "brain training", productivity tools with game skins, and mainstream games that happen to be accessible. The third bucket is where the best player experiences live, and it is the gap a Reddit daily game can fill.</p>
+<p>Think of it like ramps on a building. A clinic builds a special ramp for wheelchair users only. A good architect builds a building where the ramp is simply the main entrance, and everyone uses it, including parents with strollers. The products people love most are the second kind.</p>
+<div class="tablewrap"><table><thead><tr><th>Product</th><th>Bucket</th><th>What it does well</th><th>Where it falls short</th></tr></thead><tbody>
+<tr><td><a href="https://psychnews.psychiatryonline.org/doi/10.1176/appi.pn.2020.8a5">EndeavorRx</a> (Akili)</td><td>Clinical game</td><td>First FDA-cleared game for ADHD. Adaptive difficulty. In a 348-child trial, 47% improved on an attention test vs 32% on a control puzzle game.</td><td>Prescription only, 25 min a day, effects are subtle, and no difference on broader ADHD symptom scales. Feels like homework.</td></tr>
+<tr><td><a href="https://devpost.com/software/neuro-daily">Neuro Daily</a></td><td>Brain training, already entered in this hackathon</td><td>Daily Dual N-Back and sorting drills with shared daily seeds and streaks.</td><td>Shows the "cognitive training" angle is taken. We should not compete on it.</td></tr>
+<tr><td>Tiimo, Finch, Habitica, Forest</td><td>Productivity with game skin</td><td>Visual timers, pets that grow when you complete tasks, quests for chores (<a href="https://www.tiimoapp.com/resource-hub/gamification-adhd">Tiimo on gamification</a>).</td><td>The game is a wrapper around chores. Many rely on streaks, which can punish bad days. Not a game anyone plays for fun.</td></tr>
+<tr><td>Goblin Tools</td><td>Assistive utility</td><td>Breaks tasks into steps, estimates time, rewrites tone. Loved for being low-friction and judgment-free.</td><td>Not a game at all. A reminder that "no shame, no setup" is a feature in itself.</td></tr>
+<tr><td><a href="https://gameaccessibilityguidelines.com/celeste-assist-mode">Celeste</a> (Assist Mode)</td><td>Mainstream game, accessible</td><td>Lets players slow game speed, add stamina, or turn on invincibility, framed as "every player is different".</td><td>A platformer, so precision is still central. The lesson is the respectful framing, not the genre.</td></tr>
+<tr><td>Wordle, Unpacking, Mini Metro, Tetris-style puzzles</td><td>Mainstream, often loved by ND players</td><td>Short sessions, clear rules, calm visuals, no timer (Wordle), a satisfying sense of order (Unpacking). Wordle's once-a-day limit stops the "one more go" spiral.</td><td>Wordle is text-heavy, which is hard for many dyslexic players. Most have one right answer, so they reward one way of thinking.</td></tr>
+<tr><td>Serious games for autistic children (Zirkus Empathico, Emo Game)</td><td>Therapy-oriented</td><td>Visual cues, a guide character, color-coded feedback, choice of activity (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10931397">Carneiro et al. 2024</a>).</td><td>Aimed at children and framed around fixing "social deficits". The review found only 9 small studies with a high risk of bias.</td></tr>
+</tbody></table></div>
+<p><strong>The pattern.</strong> Products made <em>for</em> neurodivergent people tend to frame them as problems to fix. Products <em>loved by</em> neurodivergent people tend to just be good games with low friction, clear rules, calm visuals and flexible difficulty. Our opening is a game that is great for everyone and quietly built so that ADHD, autistic, dyslexic and dyspraxic players never hit a wall.</p>
+
+<h2 id="strengths">2. Strengths and challenges, without stereotypes</h2>
+<p>Every neurodivergent person is different, so treat the table below as tendencies that show up in research and community accounts, not as a checklist. Many people also have more than one (ADHD and autism overlap often).</p>
+<p>A useful analogy is a phone with a different operating system. It is not broken; apps built for the other system just run badly on it. Most "limitations" are really mismatches between a brain and a design. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7545656">double empathy</a> research shows this: autistic people passed information to each other as well as non-autistic people did. Information only got lost in mixed pairs.</p>
+<div class="tablewrap"><table><thead><tr><th>Group</th><th>Strengths often reported</th><th>Common friction points</th><th>What it means for our game</th></tr></thead><tbody>
+<tr><td>ADHD</td><td>Hyperfocus when interested, creative and lateral thinking, quick pattern jumps, energy for novelty</td><td>Starting tasks, boredom with repetition, losing interest midway, time blindness. In a working memory study, only the ADHD group's performance faded over 60 trials, and strong rewards or a game format reduced that fade (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3375007">Dovis et al. 2012</a>).</td><td>Get to play in one tap. Keep it under 3 minutes. Give instant feedback. Make each day feel new.</td></tr>
+<tr><td>Autism</td><td>Deep focus on interests (monotropism), noticing detail, pattern and system finding, honesty, consistency</td><td>Unpredictable interfaces, sensory overload (flashing, sudden sound), vague instructions, forced social interaction</td><td>Same layout every day, calm visuals, no surprise audio, exact rules, optional social features.</td></tr>
+<tr><td>Dyslexia</td><td>Often described as big-picture and visual thinkers. Note: lab evidence for a general visual-spatial advantage is weak (<a href="https://dyslexiaida.org/why-study-nonverbal-skills-in-dyslexia/">IDA summary</a>), so don't oversell it.</td><td>Dense text, word puzzles, time pressure on reading, justified text, glare</td><td>Icons over words. Short labels. Left-aligned sans-serif text with generous spacing on an off-white background (<a href="https://dyslexiascotland.org.uk/dyslexia-friendly-typed-formats">Dyslexia Scotland</a>).</td></tr>
+<tr><td>Dyspraxia (DCD)</td><td>Persistence, strategic thinking, creative problem solving when motor demands are removed</td><td>Precise drag-and-drop, fast reflex timing, small tap targets, spatial orientation under time pressure</td><td>Tap-to-select, tap-to-place instead of precise dragging. Large targets. Never require speed.</td></tr>
+</tbody></table></div>
+<p><strong>A word of caution on "superpowers".</strong> Saying "ADHD is a superpower" can feel dismissive to people who are struggling. The respectful line is: these brains have real strengths, and good design removes the barriers so those strengths can show up. That is the tone our game should take, ideally without ever saying the word "neurodivergent" inside the game.</p>
+
+<h2 id="engagement">3. What the research says about engagement</h2>
+<p>The research points to seven findings we can design around. Evidence quality varies, so each row says how strong it is.</p>
+<div class="tablewrap"><table><thead><tr><th>#</th><th>Finding</th><th>Source</th><th>Strength</th><th>Design takeaway</th></tr></thead><tbody>
+<tr><td>1</td><td>Games hold people because they satisfy three needs: <strong>competence</strong> (I'm getting good), <strong>autonomy</strong> (I chose this), <strong>relatedness</strong> (I'm connected). Shallow fun alone did not sustain interest.</td><td><a href="https://sciencedaily.com/releases/2006/12/061226134706.htm">Ryan, Rigby &amp; Przybylski 2006</a>, 1,000 gamers</td><td>Strong, widely replicated</td><td>Build all three in: a fair puzzle, real choices, and a community moment at the end.</td></tr>
+<tr><td>2</td><td>Immediate rewards and game formats boosted working memory and persistence in children with ADHD, but not in controls.</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3375007">Dovis et al. 2012</a>, 61 children</td><td>Moderate (small lab study)</td><td>Give feedback after every move, not only at the end.</td></tr>
+<tr><td>3</td><td>Broken streaks that are <em>shown</em> reduce persistence, especially when people blame themselves. Letting people repair a streak softens this.</td><td><a href="https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive">Silverman &amp; Barasch, Journal of Consumer Research</a>, 7 experiments, 4,000+ people</td><td>Strong for general population</td><td>Use forgiving streaks: count days played, allow repairs, never flash "streak lost". This matters more for ADHD players, who miss days more often.</td></tr>
+<tr><td>4</td><td>Boys with autism or ADHD showed higher rates of problematic gaming. Inattention, not hyperactivity, predicted it, and RPG preference was linked to it in autistic boys.</td><td>Mazurek &amp; Engelhardt 2013, <em>Pediatrics</em> (<a href="https://www.healthychildren.org/Spanish/News/Paginas/Boys-with-ASD-or-ADHD-are-at-Increased-Risk-for-Problematic-Video-Game-Use.aspx">summary</a>), 141 boys</td><td>Moderate (parent survey)</td><td>A daily game with a natural stopping point is a feature, not a limitation. Don't add endless modes.</td></tr>
+<tr><td>5</td><td>Autistic attention tends to be monotropic: deep and narrow, like a flashlight beam rather than a floodlight. Switching between many things at once is costly.</td><td>Murray, Lesser &amp; Lawson 2005, <em>Autism</em> (<a href="https://www.autism.org.uk/learn/knowledge-hub/professional-practice/what-is-monotropism">overview</a>)</td><td>Theory with growing support</td><td>One thing on screen at a time. No popups mid-play. Let people go deep if they want.</td></tr>
+<tr><td>6</td><td>Adaptive difficulty and a daily cap worked in the only FDA-cleared ADHD game, though effects were modest. Celeste shows letting players tune difficulty, framed without shame, is valued.</td><td><a href="https://psychnews.psychiatryonline.org/doi/10.1176/appi.pn.2020.8a5">EndeavorRx coverage</a>, <a href="https://gameaccessibilityguidelines.com/celeste-assist-mode">Celeste Assist Mode</a></td><td>Moderate</td><td>Offer an optional "hint" or "gentle mode" without labeling anyone.</td></tr>
+<tr><td>7</td><td>Serious games for autistic children did best with visual cues, choice of activity, color-coded feedback and a guide character.</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10931397">Carneiro et al. 2024</a>, review of 9 studies</td><td>Weak (small, biased studies)</td><td>Use color plus shape for feedback (never color alone, for color-blind players too).</td></tr>
+</tbody></table></div>
+<p><strong>A popular framework worth knowing.</strong> Clinician William Dodson describes ADHD as an "interest-based nervous system": people engage through <strong>interest, novelty, challenge and urgency</strong> rather than importance (<a href="https://neurodivergentinsights.com/interest-based-nervous-system/">overview</a>). It is not peer-reviewed science, but it matches finding 2 and it is a handy checklist. A daily game naturally covers novelty (new puzzle) and urgency (today only). We need to supply interest and challenge.</p>
+<p><strong>An analogy for findings 3 and 4.</strong> A good daily game is like a favorite café, not a slot machine. The café is there every morning, you feel welcome if you skipped a week, and you leave satisfied after one coffee. A slot machine keeps you pulling and makes you feel bad when you stop. Neurodivergent players are more exposed to the slot-machine pattern, so we should design firmly on the café side.</p>
+
+<h2 id="theories">4. Our own theories</h2>
+<p>These are my own ideas, built on the research above. They are untested hypotheses, not findings, and our playtests should check them.</p>
+<p><strong>Theory 1: Don't make a "game for neurodivergent people". Make a game where different brains shine.</strong> A game labeled "for ADHD" tells players they are a diagnosis, and judges may see it as niche. Instead, build a game whose core loop rewards the ways neurodivergent people often think: spotting unusual patterns, seeing the same thing from several angles, going deep. Neurotypical players enjoy it too, and neurodivergent players find it is the one daily game where their way of thinking scores well. Example: in Wordle, there is one right word and one sensible path to it. In our game, there should be many right answers, and the unusual ones should feel special.</p>
+<p><strong>Theory 2: "Same frame, new picture."</strong> Autistic players often want predictability. ADHD players need novelty. These look like opposites, but they live at different layers. Keep the <em>frame</em> identical every day (same layout, same buttons, same rules, same length) and change only the <em>content</em> (new items, new theme). Analogy: a TV quiz show has the same studio and format every night, but new questions. You never have to relearn how to watch it, and it still feels fresh.</p>
+<p><strong>Theory 3: Feedback should be a conversation, not a verdict.</strong> Every tap should get a small, calm response (a soft color change, a tiny sound that can be turned off). The end should never just say "wrong". It should say "here is what you saw, and here is what others saw". This supports ADHD players' need for immediate feedback and avoids the shame spiral of failure screens.</p>
+<p><strong>Theory 4: Streaks should be a garden, not a chain.</strong> A chain breaks with one missed link. A garden that you skip for two days is still a garden. Count total days played, show a weekly rhythm (for example 4 of 7 days), and allow catch-up on yesterday's puzzle. This follows the streak research directly.</p>
+<p><strong>Theory 5: Low-pressure social beats forced social.</strong> Many autistic players dislike being required to interact, yet love sharing their thinking about a topic they care about. Reddit comments are perfect for this: the end card can say "tell people the strangest group you made" and let players opt in. Showing "143 people thought like you" gives a feeling of belonging with zero social demand.</p>
+<p><strong>Theory 6: Remove the input barrier, keep the thinking challenge.</strong> Difficulty should come from the puzzle, never from speed, fine motor control, or reading. If a dyspraxic player and a pro gamer get different scores, it should be because they thought differently, not because one has steadier hands.</p>
+<p><strong>Design checklist that falls out of these theories</strong></p>
+<ul>
+<li>One tap to start, playable in under 3 minutes, no tutorial screen (teach by doing the first move).</li>
+<li>No timer, ever. Speed can be an optional stat, never the score.</li>
+<li>Icons first, words second. Every label short and plain.</li>
+<li>Tap-to-select, tap-to-place. Targets at least 44 px.</li>
+<li>Calm palette, reduced-motion respected, sound off by default.</li>
+<li>Undo everything until you submit.</li>
+<li>Many valid answers, with rare-but-valid answers celebrated.</li>
+<li>One clear end card: your result, how others did, a comment prompt, a gentle streak.</li>
+</ul>
+
+<h2 id="concepts">5. Four original daily-game concepts</h2>
+<p>All four follow the checklist above: picture-based, no timer, under 3 minutes, a natural daily stop. Names are working titles.</p>
+<h3>A. Kindred: sort it your way, then meet people who think like you</h3>
+<p>Each day you get 12 picture tiles on a theme (say, "Kitchen"). You split them into 3 groups of 4, any way you like, as long as each group shares something. For each group you pick a reason from icon chips: color, shape, material, what it's used for, where you'd find it, and so on. The game checks the reason instantly (green tick if all 4 match). When all 3 groups are valid, you submit.</p>
+<p>The end card is the hook: "Your sort matched 6% of players. 41 people sorted exactly like you. Your rarest group: <em>things that hold water</em>." Then a prompt to explain your weirdest group in the comments.</p>
+<p><em>Example round.</em> Tiles: lemon, banana, cheese, fork, spoon, whisk, kettle, cup, egg, tomato, bowl, knife. One player groups by color (yellow things), material (metal things) and "holds liquid". Another groups by "comes from a plant", "used for stirring" and "round". Both are correct. Nobody is told they are wrong; they learn how differently people see the same table.</p>
+<p>Why it fits: rewards pattern spotting and lateral thinking (Theory 1), same frame daily with new tiles (Theory 2), feedback on every group (Theory 3), belonging without forced chat (Theory 5), no text or precision needed (Theory 6).</p>
+<h3>B. Tangent: a daily rabbit hole</h3>
+<p>You get a start picture and a goal picture, for example a pineapple and a lighthouse. Each step, you pick one of 4 tiles that connects to the current one by a shared trait (pineapple to sun via yellow, sun to lighthouse via gives light). Any path that reaches the goal counts; shortest and rarest paths both get a badge. It celebrates the ADHD "tangent" as a skill. Risk: needs a large hand-authored link graph, which is a lot of content for 9 days.</p>
+<h3>C. Settle: a calm arrangement puzzle</h3>
+<p>A small shelf or room and 6 to 8 objects. Icon rules appear as you place items ("plant needs the window", "cat avoids the radiator"). Several layouts satisfy every rule. After solving, players vote on the cosiest arrangement in the comments. Very low stimulation, very satisfying, great for autistic and anxious players. Risk: resembles logic-grid and Unpacking-style games, so originality is moderate.</p>
+<h3>D. Odd Rule: find the hidden pattern</h3>
+<p>Six tiles are shown as "in" and six as "out". A secret rule separates them. You test new tiles one at a time and the game tells you in or out, until you can name the rule from icon chips. Fewer tests means a better score. It rewards systematic, scientist-style thinking that many autistic players enjoy. Risk: one right answer per day, so less community variety, and the mechanic echoes the board game Zendo.</p>
+<h3>Comparison</h3>
+<div class="tablewrap"><table><thead><tr><th>Concept</th><th>Neurodivergent fit</th><th>Originality</th><th>Reddit hooks</th><th>Build risk in 9 days</th><th>Daily content effort</th></tr></thead><tbody>
+<tr><td><strong>A. Kindred</strong></td><td>High: many right answers, no timer, pictures</td><td>High</td><td>Strong: rarity stats, "people like you", comment prompt, flair</td><td>Low to medium</td><td>Medium: 12 tagged tiles per day</td></tr>
+<tr><td>B. Tangent</td><td>High for ADHD</td><td>High</td><td>Medium: path sharing</td><td>Medium to high</td><td>High: a connected graph per day</td></tr>
+<tr><td>C. Settle</td><td>High for autism, anxiety</td><td>Medium</td><td>Medium: comment voting</td><td>Medium</td><td>Medium</td></tr>
+<tr><td>D. Odd Rule</td><td>High for autism</td><td>Medium</td><td>Weaker: one answer per day</td><td>Low</td><td>Low</td></tr>
+</tbody></table></div>
+
+<h2 id="recommendation">6. Recommendation: build Kindred with the React template</h2>
+<p>Build <strong>Kindred</strong> (concept A) using Devvit's <strong>React</strong> template. It has the strongest mix of originality, neurodivergent fit and Reddit-native social hooks, and it is mostly buttons, tiles and counts, which is the easiest kind of game to finish well in 9 days.</p>
+<h3>Which template, explained</h3>
+<p>A template is a starter kit: a working mini-app with the folders, build setup and Reddit connection already wired, so you start from "hello world on Reddit" instead of a blank page. Picking one is like picking a kitchen to cook in. You can make toast in a restaurant kitchen, but it's overkill and you'll spend the time learning where the pans are.</p>
+<div class="tablewrap"><table><thead><tr><th>Template</th><th>What it is, in plain terms</th><th>Fit for Kindred</th></tr></thead><tbody>
+<tr><td><strong>React</strong> (recommended)</td><td>A library for building interfaces out of reusable pieces called components (a Tile, a Group, a ResultCard). It uses normal web pages, so text, buttons and accessibility work out of the box.</td><td>Best. Kindred is a grid of tappable tiles and a result card. React handles that cleanly, screen readers can read it, and fonts and spacing are easy to control for dyslexic players. Most web tutorials and AI coding help assume React.</td></tr>
+<tr><td>Phaser</td><td>A 2D game engine that draws everything onto a canvas, like a painter redrawing the frame 60 times a second. Great for movement, physics, sprites.</td><td>Overkill. We don't need physics or animation loops, and canvas-drawn text and buttons are harder to make accessible.</td></tr>
+<tr><td>Three.js</td><td>A 3D graphics library.</td><td>Wrong tool. Kindred is flat by design, and 3D adds motion and sensory load.</td></tr>
+<tr><td>Bare</td><td>The minimum setup with no framework.</td><td>Possible but slower. You'd hand-write what React gives you for free.</td></tr>
+<tr><td>Vibe Coding</td><td>An experimental template built for AI-assisted coding.</td><td>Risky with a hard deadline because it's experimental. Use AI help inside the React template instead.</td></tr>
+<tr><td>Unity, GameMaker</td><td>Full game engines exported to the web.</td><td>Large downloads, slow first load inside a Reddit post, poor text accessibility, and a steeper learning curve for a team new to Devvit. Only worth it if someone already knows the engine well.</td></tr>
+</tbody></table></div>
+<h3>Reddit features to use</h3>
+<ul>
+<li><strong>Daily post:</strong> a scheduled job creates each day's Kindred post automatically.</li>
+<li><strong>Redis storage:</strong> each finished sort is turned into a short code (like a fingerprint) and counted, which powers "41 people sorted like you" and the rarity percentage.</li>
+<li><strong>Comments:</strong> the end card's prompt invites players to explain their strangest group.</li>
+<li><strong>User flair:</strong> optional flair showing days played, such as "Kindred: 12 days".</li>
+</ul>
+<p>I couldn't open the official Devvit docs page from here (the site blocked my fetch), so the team should confirm the exact API names for scheduling, Redis and flair in the <a href="https://developers.reddit.com/docs/introduction/intro-games">Devvit games intro</a>.</p>
+<h3>A 9-day plan (Nov 30 to Dec 8)</h3>
+<p>The deadline is Dec 9 at 4:00 GMT+2, so treat Dec 8 as the last working day.</p>
+<ol>
+<li><strong>Nov 30 to Dec 1:</strong> Create the app from the React template, deploy "hello world" to a private test subreddit, and confirm it loads inside a post on phone and desktop. Do this first; it's the step that most often surprises teams.</li>
+<li><strong>Dec 1 to Dec 3:</strong> Core loop. 12-tile grid, tap a tile then tap a group, pick a reason chip, instant check, undo, submit.</li>
+<li><strong>Dec 3 to Dec 4:</strong> Saving and counting. Store each player's result, compute rarity and "people like you", build the end card.</li>
+<li><strong>Dec 4 to Dec 5:</strong> Daily content. Write 14 days of puzzles (12 tiles each, every tile tagged with its traits). Write a small checker that confirms each day has at least 5 different valid sorts, so the "many right answers" promise holds. Set up the scheduled daily post.</li>
+<li><strong>Dec 5 to Dec 6:</strong> Accessibility and polish. Calm palette, large targets, reduced motion, sound off by default, off-white background, color plus symbol feedback, forgiving streak ("days played").</li>
+<li><strong>Dec 6 to Dec 7:</strong> Playtest with at least 5 people, ideally including neurodivergent friends. Watch silently: where do they hesitate? Fix those spots.</li>
+<li><strong>Dec 8:</strong> Make the public demo post, write the app listing, and submit on Devpost with time to spare.</li>
+</ol>
+<p><strong>If time runs short, cut in this order:</strong> flair, then streaks, then the comment prompt. Never cut the end card with "people like you"; that is the heart of the game.</p>
+
+<h2 id="sources">Sources</h2>
+<p>Pages I opened for this report:</p>
+<ul>
+<li>Carneiro, Carvalho, Frota &amp; Filipe (2024). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10931397">Serious games for developing social skills in children and adolescents with ASD: a systematic review</a>. <em>Healthcare</em> 12(5), 508.</li>
+<li>Crompton, Ropar, Evans-Williams, Flynn &amp; Fletcher-Watson (2020). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7545656">Autistic peer-to-peer information transfer is highly effective</a>. <em>Autism</em> 24(7).</li>
+<li>Dovis, Van der Oord, Wiers &amp; Prins (2012). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3375007">Can motivation normalize working memory and task persistence in children with ADHD?</a> <em>Journal of Abnormal Child Psychology</em> 40(5).</li>
+<li>Ryan, Rigby &amp; Przybylski (2006). The motivational pull of video games, <em>Motivation and Emotion</em> (<a href="https://sciencedaily.com/releases/2006/12/061226134706.htm">ScienceDaily summary</a>).</li>
+<li>Silverman &amp; Barasch. On or off track: how (broken) streaks affect consumer decisions, <em>Journal of Consumer Research</em> (<a href="https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive">INSEAD summary</a>).</li>
+<li>Mazurek &amp; Engelhardt (2013). Video game use in boys with ASD, ADHD, or typical development, <em>Pediatrics</em> (<a href="https://www.healthychildren.org/Spanish/News/Paginas/Boys-with-ASD-or-ADHD-are-at-Increased-Risk-for-Problematic-Video-Game-Use.aspx">HealthyChildren summary</a>).</li>
+<li><a href="https://psychnews.psychiatryonline.org/doi/10.1176/appi.pn.2020.8a5">EndeavorRx coverage, Psychiatric News</a></li>
+<li><a href="https://dyslexiaida.org/why-study-nonverbal-skills-in-dyslexia/">International Dyslexia Association: Why study nonverbal skills in dyslexia?</a></li>
+<li><a href="https://dyslexiascotland.org.uk/dyslexia-friendly-typed-formats">Dyslexia Scotland: dyslexia-friendly typed formats</a></li>
+<li><a href="https://gameaccessibilityguidelines.com/celeste-assist-mode">Game Accessibility Guidelines: Celeste Assist Mode</a></li>
+<li><a href="https://www.tiimoapp.com/resource-hub/gamification-adhd">Tiimo: gamification and ADHD</a></li>
+<li><a href="https://devpost.com/software/neuro-daily">Neuro Daily on Devpost</a></li>
+</ul>
+<p>Cited from search results or general knowledge, not opened in full: Murray, Lesser &amp; Lawson (2005), Attention, monotropism and the diagnostic criteria for autism, <em>Autism</em> 9(2) (<a href="https://www.autism.org.uk/learn/knowledge-hub/professional-practice/what-is-monotropism">National Autistic Society overview</a>); William Dodson's interest-based nervous system (<a href="https://neurodivergentinsights.com/interest-based-nervous-system/">Neurodivergent Insights</a>). Verify these before quoting them in the submission.</p>
+</main></body></html>
